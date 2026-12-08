@@ -1,0 +1,22 @@
+@if (confirmService.state(); as state) {
+  <div class="modal-layer" (click)="confirmService.respond(false)">
+    <div class="app-modal confirm-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" [class.danger]="state.tone === 'danger'">
+        <i class="bi" [class]="state.tone === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-question-circle-fill'"></i>
+      </div>
+      <h3>{{ state.title }}</h3>
+      <p>{{ state.message }}</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" (click)="confirmService.respond(false)">
+          {{ state.cancelLabel ?? 'Cancel' }}
+        </button>
+        <button type="button" class="btn"
+                [class.btn-danger]="state.tone === 'danger'"
+                [class.btn-brand]="state.tone !== 'danger'"
+                (click)="confirmService.respond(true)">
+          {{ state.confirmLabel ?? 'Confirm' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

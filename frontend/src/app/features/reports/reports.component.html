@@ -1,0 +1,245 @@
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow"><i class="bi bi-graph-up-arrow"></i> Analytics</span>
+    <h2 class="page-title">Reports</h2>
+    <p class="page-subtitle">Understand payroll cost, salary structure and outstanding payments.</p>
+  </div>
+  <div class="page-actions">
+    <select class="form-select" style="max-width:120px" (change)="loadYear(+$any($event.target).value)"
+            [value]="year()">
+      @for (yearOption of years; track yearOption) {
+        <option [value]="yearOption">{{ yearOption }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn-brand" (click)="exportExpenses()">
+      <i class="bi bi-download me-1"></i> Export report
+    </button>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="loadAll()">Retry</button>
+  </div>
+}
+
+<section class="report-summary">
+  <div class="report-stat">
+    <span>Annual gross</span>
+    <strong>{{ annual()?.totalGross ?? 0 | compactMoney }}</strong>
+    <small>{{ annual()?.payrollCount ?? 0 }} payslips in {{ year() }}</small>
+  </div>
+  <div class="report-stat">
+    <span>Annual net paid</span>
+    <strong>{{ annual()?.totalNet ?? 0 | compactMoney }}</strong>
+    <small>After tax and deductions</small>
+  </div>
+  <div class="report-stat">
+    <span>Average net / payslip</span>
+    <strong>{{ avgNet() | compactMoney }}</strong>
+    <small>Across all months</small>
+  </div>
+  <div class="report-stat">
+    <span>Highest month</span>
+    <strong class="text-size-15">{{ highestMonth()?.label ?? '—' }}</strong>
+    <small>{{ highestMonth()?.net ?? 0 | compactMoney }} net</small>
+  </div>
+</section>
+
+<div class="report-grid">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Monthly payroll cost · {{ year() }}</h3>
+        <p class="panel-subtitle">Gross and net salary paid per month</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="exportExpenses()">
+        <i class="bi bi-filetype-csv"></i> CSV
+      </button>
+    </div>
+    <div class="panel-body chart-body">
+      @if (loading()) {
+        <span class="skeleton chart-skeleton"></span>
+      } @else {
+        <app-chart type="bar" [labels]="monthLabels()" [datasets]="expenseDatasets()" [currency]="currencySymbol()" [legend]="true" />
+      }
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Headcount mix</h3>
+        <p class="panel-subtitle">Employees per department</p>
+      </div>
+    </div>
+    <div class="panel-body chart-body doughnut-body">
+      @if (loading()) {
+        <span class="skeleton chart-skeleton"></span>
+      } @else if (!departments().length) {
+        <app-empty-state icon="bi-diagram-3" title="No departments" message="Add departments to see headcount mix." />
+      } @else {
+        <app-chart type="doughnut" [labels]="departmentLabels()" [datasets]="departmentDatasets()" [legend]="true" />
+      }
+    </div>
+  </section>
+</div>
+
+<section class="panel tab-panel">
+  <div class="tab-header">
+    <div class="tab-buttons">
+      <button type="button" [class.active]="tab() === 'expenses'" (click)="setTab('expenses')">
+        <i class="bi bi-calendar3"></i> Monthly revenue
+      </button>
+      <button type="button" [class.active]="tab() === 'salaries'" (click)="setTab('salaries')">
+        <i class="bi bi-table"></i> Salary structure
+      </button>
+      <button type="button" [class.active]="tab() === 'pending'" (click)="setTab('pending')">
+        <i class="bi bi-hourglass-split"></i> Pending payments
+        @if (pending().length) { <span class="tab-count">{{ pending().length }}</span> }
+      </button>
+    </div>
+    @if (tab() === 'expenses') {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="exportExpenses()">
+        <i class="bi bi-download"></i> Export
+      </button>
+    } @else if (tab() === 'salaries') {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="exportSalaries()">
+        <i class="bi bi-download"></i> Export
+      </button>
+    } @else {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="exportPending()">
+        <i class="bi bi-download"></i> Export
+      </button>
+    }
+  </div>
+
+  @if (tab() === 'expenses') {
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="num">Payslips</th>
+            <th class="num">Gross payroll</th>
+            <th class="num">Net payroll</th>
+            <th class="num">Deductions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (point of annual()?.months ?? []; track point.month) {
+            <tr>
+              <td class="nowrap"><strong>{{ monthLabel(point.month) }}</strong> {{ point.year }}</td>
+              <td class="num">{{ point.payrollCount }}</td>
+              <td class="num">{{ point.gross | money }}</td>
+              <td class="num money-strong">{{ point.net | money }}</td>
+              <td class="num text-danger">{{ point.gross - point.net | money }}</td>
+            </tr>
+          }
+          @if (!annual()?.months?.length) {
+            <tr><td colspan="5"><app-empty-state icon="bi-graph-up" title="No payroll data" message="Generate payroll to build this report." /></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (tab() === 'salaries') {
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th class="num">Basic</th>
+            <th class="num">Allowances</th>
+            <th class="num">Bonuses</th>
+            <th class="num">Deductions</th>
+            <th class="num">Gross</th>
+            <th class="num">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of salaryRows(); track row.employeeId) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="avatar avatar-sm" [style.background]="row.employeeName | avatarBg"
+                        [style.color]="row.employeeName | avatarFg">
+                    {{ row.employeeName | initials }}
+                  </span>
+                  <div class="person-meta">
+                    <strong>{{ row.employeeName }}</strong>
+                    <span>{{ row.employeeCode }} · {{ row.designation }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge-soft badge-dept">{{ row.departmentName }}</span></td>
+              <td class="num">{{ row.basicSalary | money }}</td>
+              <td class="num">{{ row.allowances | money }}</td>
+              <td class="num">{{ row.bonuses | money }}</td>
+              <td class="num text-danger">{{ row.deductions | money }}</td>
+              <td class="num">{{ row.grossSalary | money }}</td>
+              <td class="num money-strong">{{ row.netSalary | money }}</td>
+            </tr>
+          }
+          @if (!salaryRows().length) {
+            <tr><td colspan="8"><app-empty-state icon="bi-people" title="No salary data" message="Add employees with salary components first." /></td></tr>
+          }
+        </tbody>
+        @if (salaryRows().length) {
+          <tfoot>
+            <tr>
+              <td colspan="2"><strong>Totals</strong></td>
+              <td class="num"><strong>{{ salaryTotals().basic | money }}</strong></td>
+              <td class="num"><strong>{{ salaryTotals().allowances | money }}</strong></td>
+              <td class="num"><strong>{{ salaryTotals().bonuses | money }}</strong></td>
+              <td class="num text-danger"><strong>{{ salaryTotals().deductions | money }}</strong></td>
+              <td class="num"><strong>{{ salaryTotals().gross | money }}</strong></td>
+              <td class="num"><strong>{{ salaryTotals().net | money }}</strong></td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Period</th>
+            <th class="num">Net payable</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pending(); track row.id) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="avatar avatar-sm" [style.background]="row.employeeName | avatarBg"
+                        [style.color]="row.employeeName | avatarFg">
+                    {{ row.employeeName | initials }}
+                  </span>
+                  <div class="person-meta">
+                    <strong>{{ row.employeeName }}</strong>
+                    <span>{{ row.employeeCode }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ row.departmentName }}</td>
+              <td class="nowrap">{{ row.monthLabel }}</td>
+              <td class="num money-strong">{{ row.netSalary | money }}</td>
+              <td><span class="badge-soft badge-pending">Pending</span></td>
+            </tr>
+          }
+          @if (!pending().length) {
+            <tr><td colspan="5"><app-empty-state icon="bi-shield-check" title="All caught up" message="Every payslip has been marked as paid." /></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

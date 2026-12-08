@@ -1,0 +1,82 @@
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 264px;
+  height: 100vh;
+  transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.app-main {
+  min-height: 100vh;
+  margin-left: 264px;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s ease;
+}
+
+.app-main > .page-body {
+  flex: 1;
+}
+
+.is-collapsed .app-sidebar {
+  width: 88px;
+}
+
+.is-collapsed .app-main {
+  margin-left: 88px;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  font-size: 11.5px;
+  color: #94a3b8;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.footer-sep {
+  color: #cbd5e1;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    width: 264px;
+    box-shadow: 20px 0 60px rgba(2, 6, 23, 0.35);
+  }
+
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .app-main,
+  .is-collapsed .app-main {
+    margin-left: 0;
+  }
+
+  .is-collapsed .app-sidebar {
+    width: 264px;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+  }
+}

@@ -1,0 +1,18 @@
+<div class="toast-stack" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="app-toast" [class]="'toast-' + toast.type">
+      <div class="toast-icon">
+        <i class="bi" [class]="icon(toast.type)"></i>
+      </div>
+      <div class="toast-body">
+        <strong>{{ toast.title }}</strong>
+        @if (toast.message) {
+          <p>{{ toast.message }}</p>
+        }
+      </div>
+      <button type="button" class="toast-close" (click)="toastService.dismiss(toast.id)" aria-label="Dismiss">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+</div>

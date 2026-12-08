@@ -1,0 +1,131 @@
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow"><i class="bi bi-diagram-3-fill"></i> Structure</span>
+    <h2 class="page-title">Departments</h2>
+    <p class="page-subtitle">Organise your company into teams and track headcount.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-brand" (click)="openCreate()">
+      <i class="bi bi-plus-lg me-1"></i> New department
+    </button>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="load()">Retry</button>
+  </div>
+}
+
+<section class="dept-overview">
+  <div class="overview-card">
+    <span class="overview-icon purple"><i class="bi bi-diagram-3-fill"></i></span>
+    <div>
+      <span>Total departments</span>
+      <strong>{{ departments().length }}</strong>
+    </div>
+  </div>
+  <div class="overview-card">
+    <span class="overview-icon blue"><i class="bi bi-people-fill"></i></span>
+    <div>
+      <span>Total employees</span>
+      <strong>{{ totalEmployees() }}</strong>
+    </div>
+  </div>
+  <div class="overview-card">
+    <span class="overview-icon green"><i class="bi bi-trophy-fill"></i></span>
+    <div>
+      <span>Largest team</span>
+      <strong class="overview-text">{{ largestDept() }}</strong>
+    </div>
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="dept-grid">
+    @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <span class="skeleton skeleton-card"></span>
+    }
+  </div>
+} @else if (!departments().length) {
+  <section class="panel">
+    <app-empty-state
+      icon="bi-diagram-3"
+      title="No departments yet"
+      message="Create departments such as Engineering, Finance and Sales to group your employees."
+      actionLabel="Create department"
+      (action)="openCreate()" />
+  </section>
+} @else {
+  <div class="dept-grid">
+    @for (department of departments(); track department.id; let index = $index) {
+      <article class="dept-card">
+        <div class="dept-card-top">
+          <span class="dept-icon" [style.background]="avatarColor(index)" [style.color]="iconColor(index)">
+            <i class="bi" [class]="deptIcon(department.name)"></i>
+          </span>
+          <div class="dept-actions">
+            <button type="button" class="btn-icon" title="Edit" (click)="openEdit(department)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="btn-icon danger" title="Delete" (click)="remove(department)">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
+        <h3>{{ department.name }}</h3>
+        <p>{{ department.description || 'No description added.' }}</p>
+        <div class="dept-card-footer">
+          <span class="dept-headcount">
+            <i class="bi bi-people"></i> {{ department.employeeCount }} {{ department.employeeCount === 1 ? 'employee' : 'employees' }}
+          </span>
+          <a class="dept-link" routerLink="/employees" [queryParams]="{ departmentId: department.id }">
+            View <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@if (showModal()) {
+  <div class="modal-layer" (click)="closeModal()">
+    <div class="app-modal" style="max-width:480px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header-custom">
+        <div>
+          <h3>{{ editingId() ? 'Edit department' : 'New department' }}</h3>
+          <p>Departments keep employees organised for reporting.</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeModal()" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body-custom">
+          <div class="mb-3">
+            <label class="form-label">Department name <span class="req">*</span></label>
+            <input class="form-control" formControlName="name" placeholder="Engineering"
+                   [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <div class="invalid-feedback">Department name is required.</div>
+            }
+          </div>
+          <div>
+            <label class="form-label">Description</label>
+            <textarea class="form-control" rows="3" formControlName="description"
+                      placeholder="What does this team do?"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer-custom">
+          <button type="button" class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-brand" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            {{ editingId() ? 'Save changes' : 'Create department' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

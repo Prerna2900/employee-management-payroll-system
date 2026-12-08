@@ -1,0 +1,324 @@
+.detail-header {
+  align-items: flex-end;
+}
+
+.detail-back .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+
+.detail-back .back-link:hover {
+  color: var(--purple-600);
+}
+
+.profile-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 24px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.08), transparent 42%),
+    #fff;
+}
+
+.hero-main {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+
+.hero-info {
+  min-width: 0;
+}
+
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-name-row h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.hero-role {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #fafbfe;
+  border: 1px solid var(--border);
+  min-width: 118px;
+}
+
+.hero-stat span {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.hero-stat strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.salary-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.sum-card {
+  padding: 16px 18px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sum-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+.sum-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.earnings .sum-icon {
+  background: #dcfce7;
+  color: #047857;
+}
+
+.deductions .sum-icon {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.net .sum-icon {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.sum-card strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.sum-card small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.component-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.component-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.component-title i {
+  color: var(--purple-500);
+}
+
+.base-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px dashed #eef1f7;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.component-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.component-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #eef1f7;
+}
+
+.component-list li:last-child {
+  border-bottom: 0;
+}
+
+.component-name {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.component-amount {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #047857;
+}
+
+.component-amount.deduction {
+  color: #b91c1c;
+}
+
+.component-actions {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.component-actions .btn-icon {
+  width: 27px;
+  height: 27px;
+  font-size: 11px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  border-bottom: 1px solid #f4f6fb;
+}
+
+.history-list li:last-child {
+  border-bottom: 0;
+}
+
+.history-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.history-month {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.history-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.history-right strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-link {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple-600);
+  text-decoration: none;
+}
+
+.history-link i {
+  font-size: 9px;
+}
+
+.detail-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton-hero {
+  height: 150px;
+  border-radius: 16px;
+}
+
+.skeleton-block {
+  display: block;
+  height: 320px;
+  border-radius: 16px;
+}
+
+@media (max-width: 991.98px) {
+  .salary-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .profile-hero {
+    padding: 18px;
+  }
+
+  .hero-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

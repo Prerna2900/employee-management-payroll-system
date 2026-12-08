@@ -1,0 +1,24 @@
+<div class="app-layout" [class.is-collapsed]="layout.collapsed()">
+  <aside class="app-sidebar" [class.mobile-open]="layout.mobileOpen()">
+    <app-sidebar />
+  </aside>
+
+  @if (layout.mobileOpen()) {
+    <div class="sidebar-backdrop" (click)="layout.closeMobile()"></div>
+  }
+
+  <div class="app-main">
+    <app-topbar />
+    <main class="page-body">
+      <router-outlet />
+    </main>
+    <footer class="app-footer">
+      <span>&copy; {{ year }} PayrollPro</span>
+      <span class="footer-sep">•</span>
+      <span>Spring Boot + Angular + MySQL</span>
+    </footer>
+  </div>
+</div>
+
+<app-toasts />
+<app-confirm-dialog />

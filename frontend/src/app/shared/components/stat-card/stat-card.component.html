@@ -1,0 +1,21 @@
+<article class="stat-card">
+  <div class="stat-top">
+    <div class="stat-icon" [class]="'tone-' + tone()">
+      <i class="bi" [class]="icon()"></i>
+    </div>
+    @if (hint()) {
+      <span class="stat-hint">
+        <i class="bi" [class]="hintIcon()"></i>
+        {{ hint() }}
+      </span>
+    }
+  </div>
+  <div class="stat-body">
+    <span class="stat-label">{{ label() }}</span>
+    @if (loading()) {
+      <span class="skeleton skeleton-value"></span>
+    } @else {
+      <strong class="stat-value">{{ value() }}</strong>
+    }
+  </div>
+</article>

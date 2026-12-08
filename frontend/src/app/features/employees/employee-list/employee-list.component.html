@@ -1,0 +1,248 @@
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow"><i class="bi bi-people-fill"></i> People</span>
+    <h2 class="page-title">Employees</h2>
+    <p class="page-subtitle">Manage your team, salary structure and employment status.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" routerLink="/departments">
+      <i class="bi bi-diagram-3 me-1"></i> Departments
+    </a>
+    <button type="button" class="btn btn-brand" (click)="openCreate()">
+      <i class="bi bi-person-plus-fill me-1"></i> Add employee
+    </button>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="load()">Retry</button>
+  </div>
+}
+
+<section class="panel">
+  <div class="filters-bar">
+    <div class="input-icon search-box">
+      <i class="bi bi-search"></i>
+      <input class="form-control" type="search" placeholder="Search by name, code, email or designation"
+             [value]="searchTerm()" (input)="onSearch($any($event.target).value)">
+    </div>
+    <select class="form-select" style="max-width:180px" (change)="onDepartmentChange($any($event.target).value)"
+            [value]="departmentFilter() ?? ''">
+      <option value="">All departments</option>
+      @for (dept of departments(); track dept.id) {
+        <option [value]="dept.id">{{ dept.name }}</option>
+      }
+    </select>
+    <select class="form-select" style="max-width:160px" (change)="onStatusChange($any($event.target).value)"
+            [value]="statusFilter()">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="onSearch(''); onDepartmentChange(''); onStatusChange('')">
+      <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+    </button>
+    <span class="ms-auto text-muted-sm">{{ rangeLabel() }}</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-modern">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Joined</th>
+          <th class="num">Basic salary</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+            <tr>
+              @for (cell of [1, 2, 3, 4, 5, 6, 7]; track cell) {
+                <td><span class="skeleton skeleton-cell"></span></td>
+              }
+            </tr>
+          }
+        } @else if (!employees()?.content?.length) {
+          <tr>
+            <td colspan="7">
+              <app-empty-state
+                icon="bi-people"
+                title="No employees found"
+                message="Try a different search or add your first employee."
+                actionLabel="Add employee"
+                (action)="openCreate()" />
+            </td>
+          </tr>
+        } @else {
+          @for (employee of employees()!.content; track employee.id) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="avatar" [style.background]="employee.fullName | avatarBg"
+                        [style.color]="employee.fullName | avatarFg">
+                    {{ employee.fullName | initials }}
+                  </span>
+                  <div class="person-meta">
+                    <strong>{{ employee.fullName }}</strong>
+                    <span>{{ employee.employeeCode }} · {{ employee.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge-soft badge-dept">{{ employee.departmentName }}</span></td>
+              <td>{{ employee.designation }}</td>
+              <td class="nowrap">{{ employee.joiningDate }}</td>
+              <td class="num money-strong">{{ employee.basicSalary | money }}</td>
+              <td>
+                <span class="badge-soft" [class]="'badge-' + employee.employmentStatus.toLowerCase()">
+                  {{ statusLabel(employee.employmentStatus) }}
+                </span>
+              </td>
+              <td class="text-end nowrap">
+                <a class="btn-icon d-inline-grid me-1" [routerLink]="['/employees', employee.id]" title="View profile">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <button type="button" class="btn-icon d-inline-grid me-1" title="Edit" (click)="openEdit(employee)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn-icon danger d-inline-grid" title="Delete" (click)="remove(employee)">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-bar">
+    <span class="meta">{{ rangeLabel() }}</span>
+    <div class="pager">
+      <button type="button" (click)="changePage(page() - 1)" [disabled]="employees()?.first ?? true">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      @for (number of pageNumbers(); track number) {
+        <button type="button" [class.active]="number === page()" (click)="changePage(number)">
+          {{ number + 1 }}
+        </button>
+      }
+      <button type="button" (click)="changePage(page() + 1)" [disabled]="employees()?.last ?? true">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+@if (showModal()) {
+  <div class="modal-layer" (click)="closeModal()">
+    <div class="app-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header-custom">
+        <div>
+          <h3>{{ editingId() ? 'Edit employee' : 'Add new employee' }}</h3>
+          <p>{{ editingId() ? 'Update personal and employment details.' : 'Create a profile to start running payroll.' }}</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeModal()" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body-custom">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label">First name <span class="req">*</span></label>
+              <input class="form-control" formControlName="firstName" placeholder="Aarav"
+                     [class.is-invalid]="form.controls.firstName.touched && form.controls.firstName.invalid || fieldError('firstName')">
+              @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+                <div class="invalid-feedback">First name is required.</div>
+              }
+              @if (fieldError('firstName')) { <div class="invalid-feedback">{{ fieldError('firstName') }}</div> }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Last name <span class="req">*</span></label>
+              <input class="form-control" formControlName="lastName" placeholder="Sharma"
+                     [class.is-invalid]="form.controls.lastName.touched && form.controls.lastName.invalid">
+              @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+                <div class="invalid-feedback">Last name is required.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Email <span class="req">*</span></label>
+              <input class="form-control" type="email" formControlName="email" placeholder="name@company.com"
+                     [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid">
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <div class="invalid-feedback">Enter a valid email address.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Phone</label>
+              <input class="form-control" formControlName="phone" placeholder="+91 98450 11021">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Department <span class="req">*</span></label>
+              <select class="form-select" formControlName="departmentId"
+                      [class.is-invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
+                <option [ngValue]="0" disabled>Select department</option>
+                @for (dept of departments(); track dept.id) {
+                  <option [ngValue]="dept.id">{{ dept.name }}</option>
+                }
+              </select>
+              @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+                <div class="invalid-feedback">Select a department.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Designation <span class="req">*</span></label>
+              <input class="form-control" formControlName="designation" placeholder="Senior Software Engineer"
+                     [class.is-invalid]="form.controls.designation.touched && form.controls.designation.invalid">
+              @if (form.controls.designation.touched && form.controls.designation.invalid) {
+                <div class="invalid-feedback">Designation is required.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Joining date <span class="req">*</span></label>
+              <input class="form-control" type="date" formControlName="joiningDate">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Basic salary (monthly) <span class="req">*</span></label>
+              <input class="form-control" type="number" min="1" step="500" formControlName="basicSalary"
+                     [class.is-invalid]="form.controls.basicSalary.touched && form.controls.basicSalary.invalid">
+              @if (form.controls.basicSalary.touched && form.controls.basicSalary.invalid) {
+                <div class="invalid-feedback">Enter a basic salary greater than zero.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Employment status</label>
+              <select class="form-select" formControlName="employmentStatus">
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabel(status) }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <input class="form-control" formControlName="address" placeholder="Bengaluru, Karnataka">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer-custom">
+          <button type="button" class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-brand" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            {{ editingId() ? 'Save changes' : 'Add employee' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

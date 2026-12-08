@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-button d-lg-none" type="button" (click)="layout.toggleMobile()" aria-label="Open menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <button class="icon-button d-none d-lg-inline-grid" type="button" (click)="layout.toggleCollapsed()"
+            [attr.aria-label]="layout.collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+      <i class="bi" [class]="layout.collapsed() ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset'"></i>
+    </button>
+    <div class="topbar-title">
+      <span class="crumb">Payroll workspace</span>
+      <h1>{{ pageTitle() }}</h1>
+    </div>
+  </div>
+
+  <form class="topbar-search" (submit)="search($event); $event.preventDefault()">
+    <i class="bi bi-search"></i>
+    <input type="search" placeholder="Search employees by name, ID or email..." aria-label="Search employees">
+    <span class="search-key">Enter</span>
+  </form>
+
+  <div class="topbar-actions">
+    <div class="pay-cycle">
+      <i class="bi bi-calendar3"></i>
+      <div>
+        <span>Pay cycle</span>
+        <strong>{{ currentMonth }}</strong>
+      </div>
+    </div>
+    <button class="icon-button has-dot" type="button" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+      <span class="dot"></span>
+    </button>
+    <div class="topbar-user">
+      <div class="avatar" style="background:#ede9fe;color:#5b21b6">AD</div>
+      <div class="topbar-user-meta d-none d-xl-flex">
+        <strong>Administrator</strong>
+        <span>Payroll admin</span>
+      </div>
+      <i class="bi bi-chevron-down d-none d-xl-block"></i>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,182 @@
+.payroll-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.summary-item strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.summary-note {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.summary-action {
+  background: linear-gradient(135deg, #faf8ff, #f3efff);
+  border-color: #e5dcff;
+}
+
+.summary-action strong {
+  font-size: 15px;
+  color: var(--purple-700);
+}
+
+.skeleton-cell {
+  height: 18px;
+  width: 100%;
+}
+
+.net-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #f3efff;
+  color: #5b21b6;
+  font-weight: 700;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f5f6fb;
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.mode-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.16s ease;
+}
+
+.mode-switch button.active {
+  background: #fff;
+  color: var(--purple-600);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.preview-box {
+  border: 1px dashed #ddd3f8;
+  background: #faf8ff;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.preview-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--purple-700);
+  margin-bottom: 9px;
+}
+
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 3px 0;
+  color: #475569;
+}
+
+.preview-row strong {
+  color: var(--text);
+}
+
+.preview-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.result-box {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 12.5px;
+  color: #166534;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.result-list {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.pay-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #faf8ff;
+  border: 1px solid #e5dcff;
+}
+
+.pay-summary span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pay-summary strong {
+  font-size: 18px;
+  color: var(--purple-700);
+  letter-spacing: -0.4px;
+}
+
+@media (max-width: 1199.98px) {
+  .payroll-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .payroll-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

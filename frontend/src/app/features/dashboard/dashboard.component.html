@@ -1,0 +1,203 @@
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow"><i class="bi bi-stars"></i> Overview</span>
+    <h2 class="page-title">{{ greeting() }}, Administrator</h2>
+    <p class="page-subtitle">Here is what is happening with your payroll in {{ monthName }}.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" routerLink="/reports">
+      <i class="bi bi-graph-up-arrow me-1"></i> View reports
+    </a>
+    <a class="btn btn-brand" routerLink="/payroll">
+      <i class="bi bi-cash-stack me-1"></i> Run payroll
+    </a>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="load()">Retry</button>
+  </div>
+}
+
+<section class="stat-grid">
+  <app-stat-card
+    label="Total employees"
+    [value]="loading() ? '' : (summary()?.totalEmployees ?? 0).toString()"
+    icon="bi-people-fill"
+    tone="purple"
+    [hint]="(summary()?.activeEmployees ?? 0) + ' active'"
+    hintIcon="bi-check2-circle"
+    [loading]="loading()" />
+  <app-stat-card
+    label="Monthly payroll"
+    [value]="loading() ? '' : ((summary()?.monthlyPayrollExpense ?? 0) | compactMoney)"
+    icon="bi-wallet2"
+    tone="blue"
+    hint="Net payout"
+    hintIcon="bi-arrow-repeat"
+    [loading]="loading()" />
+  <app-stat-card
+    label="Pending payments"
+    [value]="loading() ? '' : (summary()?.pendingPaymentsCount ?? 0).toString()"
+    icon="bi-hourglass-split"
+    tone="amber"
+    [hint]="(summary()?.pendingPaymentsAmount ?? 0) | compactMoney"
+    hintIcon="bi-cash"
+    [loading]="loading()" />
+  <app-stat-card
+    label="Paid this month"
+    [value]="loading() ? '' : ((summary()?.paidThisMonthAmount ?? 0) | compactMoney)"
+    icon="bi-shield-check"
+    tone="green"
+    [hint]="(summary()?.paidPayrollsCount ?? 0) + ' payslips paid'"
+    hintIcon="bi-receipt"
+    [loading]="loading()" />
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel chart-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Payroll trend</h3>
+        <p class="panel-subtitle">Gross vs net salary over the last 6 months</p>
+      </div>
+      <div class="legend-inline">
+        <span><i class="dot dot-purple"></i> Net</span>
+        <span><i class="dot dot-blue"></i> Gross</span>
+      </div>
+    </div>
+    <div class="panel-body chart-body">
+      @if (loading()) {
+        <div class="chart-skeleton skeleton"></div>
+      } @else {
+        <app-chart
+          type="line"
+          [labels]="chartLabels()"
+          [datasets]="chartDatasets()"
+          [currency]="currencySymbol()" />
+      }
+    </div>
+  </section>
+
+  <section class="panel dept-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Headcount by department</h3>
+        <p class="panel-subtitle">{{ summary()?.totalDepartments ?? 0 }} departments</p>
+      </div>
+      <a class="panel-link" routerLink="/departments">Manage <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="panel-body">
+      @if (loading()) {
+        <div class="dept-skeleton">
+          @for (row of [1, 2, 3, 4, 5]; track row) {
+            <span class="skeleton skeleton-line"></span>
+          }
+        </div>
+      } @else if (!summary()?.departmentDistribution?.length) {
+        <app-empty-state icon="bi-diagram-3" title="No departments yet" message="Create your first department to organise the team." />
+      } @else {
+        <ul class="dept-list">
+          @for (dept of summary()?.departmentDistribution; track dept.id) {
+            <li>
+              <div class="dept-row">
+                <span class="dept-name">{{ dept.name }}</span>
+                <span class="dept-count">{{ dept.employeeCount }}</span>
+              </div>
+              <div class="dept-track">
+                <span class="dept-fill" [style.width.%]="departmentPercent(dept.employeeCount)"></span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+</div>
+
+<div class="dashboard-grid secondary">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Recent employees</h3>
+        <p class="panel-subtitle">Latest additions to the team</p>
+      </div>
+      <a class="panel-link" routerLink="/employees">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="panel-body p-0">
+      @if (loading()) {
+        <div class="list-skeleton">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <span class="skeleton skeleton-line"></span>
+          }
+        </div>
+      } @else if (!summary()?.recentEmployees?.length) {
+        <app-empty-state icon="bi-people" title="No employees yet" message="Add your first employee to start building payroll." />
+      } @else {
+        <ul class="recent-list">
+          @for (employee of summary()?.recentEmployees; track employee.id) {
+            <li>
+              <a class="recent-person" [routerLink]="['/employees', employee.id]">
+                <span class="avatar" [style.background]="employee.fullName | avatarBg"
+                      [style.color]="employee.fullName | avatarFg">
+                  {{ employee.fullName | initials }}
+                </span>
+                <span class="recent-meta">
+                  <strong>{{ employee.fullName }}</strong>
+                  <span>{{ employee.designation }} · {{ employee.departmentName }}</span>
+                </span>
+                <span class="recent-salary money-strong">{{ employee.basicSalary | money }}</span>
+                <i class="bi bi-chevron-right recent-chevron"></i>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Recent payroll activity</h3>
+        <p class="panel-subtitle">Latest generated payslips</p>
+      </div>
+      <a class="panel-link" routerLink="/payroll">Open payroll <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="panel-body p-0">
+      @if (loading()) {
+        <div class="list-skeleton">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <span class="skeleton skeleton-line"></span>
+          }
+        </div>
+      } @else if (!summary()?.recentPayrolls?.length) {
+        <app-empty-state icon="bi-receipt" title="No payroll yet" message="Generate payroll to see payslips here." />
+      } @else {
+        <ul class="recent-list">
+          @for (payroll of summary()?.recentPayrolls; track payroll.id) {
+            <li>
+              <a class="recent-person" routerLink="/payslips" [queryParams]="{ payrollId: payroll.id }">
+                <span class="avatar avatar-sm" [style.background]="payroll.employeeName | avatarBg"
+                      [style.color]="payroll.employeeName | avatarFg">
+                  {{ payroll.employeeName | initials }}
+                </span>
+                <span class="recent-meta">
+                  <strong>{{ payroll.employeeName }}</strong>
+                  <span>{{ payroll.monthLabel }}</span>
+                </span>
+                <span class="recent-salary money-strong">{{ payroll.netSalary | money }}</span>
+                <span class="badge-soft" [class]="'badge-' + payroll.paymentStatus.toLowerCase()">
+                  {{ payroll.paymentStatus === 'PAID' ? 'Paid' : 'Pending' }}
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+</div>

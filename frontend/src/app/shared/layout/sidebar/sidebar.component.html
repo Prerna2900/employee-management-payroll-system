@@ -1,0 +1,54 @@
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">
+      <i class="bi bi-cash-coin"></i>
+    </div>
+    @if (!layout.collapsed()) {
+      <div class="brand-text">
+        <strong>PayrollPro</strong>
+        <span>{{ companyName() }}</span>
+      </div>
+    }
+  </div>
+
+  <nav class="sidebar-nav">
+    @if (!layout.collapsed()) {
+      <div class="nav-caption">Workspace</div>
+    }
+    @for (item of navItems; track item.route) {
+      <a class="nav-item"
+         [routerLink]="item.route"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+         [attr.title]="item.label"
+         (click)="layout.closeMobile()">
+        <i class="bi" [class]="item.icon"></i>
+        @if (!layout.collapsed()) {
+          <span>{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  @if (!layout.collapsed()) {
+    <div class="sidebar-tip">
+      <i class="bi bi-stars"></i>
+      <div>
+        <strong>Payroll run</strong>
+        <p>Generate this month's payroll in a few clicks.</p>
+        <a routerLink="/payroll" (click)="layout.closeMobile()">Open payroll <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  }
+
+  <div class="sidebar-user">
+    <div class="avatar avatar-light" [style.background]="'#ede9fe'" [style.color]="'#5b21b6'">AD</div>
+    @if (!layout.collapsed()) {
+      <div class="user-meta">
+        <strong>Administrator</strong>
+        <span>Payroll admin</span>
+      </div>
+      <i class="bi bi-three-dots"></i>
+    }
+  </div>
+</div>

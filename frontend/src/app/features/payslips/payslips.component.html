@@ -1,0 +1,290 @@
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow"><i class="bi bi-file-earmark-text-fill"></i> Documents</span>
+    <h2 class="page-title">Payslips</h2>
+    <p class="page-subtitle">Preview, print and download salary slips for every payroll record.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" routerLink="/payroll">
+      <i class="bi bi-cash-stack me-1"></i> Go to payroll
+    </a>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="load()">Retry</button>
+  </div>
+}
+
+<section class="panel">
+  <div class="filters-bar">
+    <div class="input-icon search-box">
+      <i class="bi bi-search"></i>
+      <input class="form-control" type="search" placeholder="Search by employee or code"
+             [value]="searchTerm()" (input)="onSearch($any($event.target).value)">
+    </div>
+    <select class="form-select" style="max-width:150px" (change)="onMonthChange($any($event.target).value)"
+            [value]="monthFilter() ?? ''">
+      <option value="">All months</option>
+      @for (month of months; track month; let index = $index) {
+        <option [value]="index + 1">{{ month }}</option>
+      }
+    </select>
+    <select class="form-select" style="max-width:110px" (change)="onYearChange($any($event.target).value)"
+            [value]="yearFilter()">
+      @for (year of years; track year) {
+        <option [value]="year">{{ year }}</option>
+      }
+    </select>
+    <select class="form-select" style="max-width:140px" (change)="onStatusChange($any($event.target).value)"
+            [value]="statusFilter()">
+      <option value="">All statuses</option>
+      <option value="PAID">Paid</option>
+      <option value="PENDING">Pending</option>
+    </select>
+    <select class="form-select" style="max-width:210px" (change)="onEmployeeChange($any($event.target).value)"
+            [value]="employeeFilter() ?? ''">
+      <option value="" [selected]="!employeeFilter()">All employees</option>
+      @for (employee of employees(); track employee.id) {
+        <option [value]="employee.id" [selected]="employee.id === employeeFilter()">{{ employee.fullName }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="resetFilters()">
+      <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-modern">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Pay period</th>
+          <th class="num">Gross</th>
+          <th class="num">Deductions</th>
+          <th class="num">Net pay</th>
+          <th>Status</th>
+          <th class="text-end">Payslip</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+            <tr>
+              @for (cell of [1, 2, 3, 4, 5, 6, 7]; track cell) {
+                <td><span class="skeleton skeleton-cell"></span></td>
+              }
+            </tr>
+          }
+        } @else if (!payrolls()?.content?.length) {
+          <tr>
+            <td colspan="7">
+              <app-empty-state
+                icon="bi-receipt"
+                title="No payslips found"
+                message="Generate payroll first, then payslips will appear here."
+                actionLabel="Open payroll" />
+            </td>
+          </tr>
+        } @else {
+          @for (payroll of payrolls()!.content; track payroll.id) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="avatar avatar-sm" [style.background]="payroll.employeeName | avatarBg"
+                        [style.color]="payroll.employeeName | avatarFg">
+                    {{ payroll.employeeName | initials }}
+                  </span>
+                  <div class="person-meta">
+                    <strong>{{ payroll.employeeName }}</strong>
+                    <span>{{ payroll.employeeCode }} · {{ payroll.departmentName }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="nowrap">{{ payroll.monthLabel }}</td>
+              <td class="num">{{ payroll.grossSalary | money }}</td>
+              <td class="num text-danger">{{ payroll.totalDeductions | money }}</td>
+              <td class="num money-strong">{{ payroll.netSalary | money }}</td>
+              <td>
+                <span class="badge-soft" [class]="'badge-' + payroll.paymentStatus.toLowerCase()">
+                  {{ statusLabel(payroll.paymentStatus) }}
+                </span>
+              </td>
+              <td class="text-end nowrap">
+                <button type="button" class="btn btn-soft btn-sm" (click)="openPayslip(payroll.id)">
+                  <i class="bi bi-file-earmark-text"></i> View
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-bar">
+    <span class="meta">{{ rangeLabel() }}</span>
+    <div class="pager">
+      <button type="button" (click)="changePage(page() - 1)" [disabled]="payrolls()?.first ?? true">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      @for (number of pageNumbers(); track number) {
+        <button type="button" [class.active]="number === page()" (click)="changePage(number)">
+          {{ number + 1 }}
+        </button>
+      }
+      <button type="button" (click)="changePage(page() + 1)" [disabled]="payrolls()?.last ?? true">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+@if (activePayslip()) {
+  <div class="modal-layer payslip-layer" (click)="closePayslip()">
+    <div class="app-modal payslip-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="payslip-toolbar">
+        <div class="toolbar-title">
+          <i class="bi bi-file-earmark-text-fill"></i>
+          <span>Payslip preview</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="print()">
+            <i class="bi bi-printer"></i> Print
+          </button>
+          <button type="button" class="btn btn-brand btn-sm" (click)="downloadPdf()" [disabled]="downloading()">
+            @if (downloading()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            } @else {
+              <i class="bi bi-download"></i>
+            }
+            Download PDF
+          </button>
+          <button type="button" class="close-button ms-1" (click)="closePayslip()" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (payslipLoading()) {
+        <div class="payslip-loading"><span class="skeleton skeleton-sheet"></span></div>
+      } @else if (activePayslip(); as slip) {
+        <div class="payslip-scroll">
+          <div id="payslip-sheet" class="payslip-sheet">
+            <div class="sheet-header">
+              <div class="company-block">
+                <div class="company-logo"><i class="bi bi-cash-coin"></i></div>
+                <div>
+                  <h2>{{ slip.companyName }}</h2>
+                  @if (slip.companyAddress) { <p>{{ slip.companyAddress }}</p> }
+                  <p class="company-contact">
+                    @if (slip.companyEmail) { <span>{{ slip.companyEmail }}</span> }
+                    @if (slip.companyPhone) { <span>{{ slip.companyPhone }}</span> }
+                  </p>
+                </div>
+              </div>
+              <div class="slip-title">
+                <span>Payslip</span>
+                <strong>{{ slip.monthLabel }}</strong>
+                <span class="badge-soft" [class]="'badge-' + slip.paymentStatus.toLowerCase()">
+                  {{ statusLabel(slip.paymentStatus) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="sheet-meta">
+              <div class="meta-block">
+                <h4>Employee details</h4>
+                <div class="meta-grid">
+                  <span>Name</span><strong>{{ slip.employeeName }}</strong>
+                  <span>Employee ID</span><strong>{{ slip.employeeCode }}</strong>
+                  <span>Designation</span><strong>{{ slip.designation }}</strong>
+                  <span>Department</span><strong>{{ slip.departmentName }}</strong>
+                  <span>Joining date</span><strong>{{ slip.joiningDate }}</strong>
+                </div>
+              </div>
+              <div class="meta-block">
+                <h4>Payment details</h4>
+                <div class="meta-grid">
+                  <span>Pay period</span><strong>{{ slip.monthLabel }}</strong>
+                  <span>Payment status</span><strong>{{ statusLabel(slip.paymentStatus) }}</strong>
+                  <span>Payment date</span><strong>{{ slip.paymentDate || 'Not paid yet' }}</strong>
+                  <span>Generated on</span><strong>{{ slip.generatedAt | date:'dd MMM yyyy' }}</strong>
+                  <span>Currency</span><strong>{{ slip.currencyCode }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-tables">
+              <div class="sheet-table">
+                <div class="table-caption earnings-caption">Earnings</div>
+                <table>
+                  <thead>
+                    <tr><th>Component</th><th class="num">Amount</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (row of earnings(); track row.name) {
+                      <tr>
+                        <td>{{ row.name }} @if (row.bonus) { <span class="bonus-tag">Bonus</span> }</td>
+                        <td class="num">{{ row.amount | money }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Gross earnings</td>
+                      <td class="num">{{ totalEarnings() | money }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="sheet-table">
+                <div class="table-caption deductions-caption">Deductions</div>
+                <table>
+                  <thead>
+                    <tr><th>Component</th><th class="num">Amount</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Income tax ({{ slip.taxAmount > 0 ? 'estimated' : 'nil' }})</td>
+                      <td class="num">{{ slip.taxAmount | money }}</td>
+                    </tr>
+                    @for (deduction of slip.deductions; track deduction.id) {
+                      <tr>
+                        <td>{{ deduction.name }}</td>
+                        <td class="num">{{ deduction.amount | money }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Total deductions</td>
+                      <td class="num">{{ totalDeductions() | money }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div class="sheet-net">
+              <div class="net-left">
+                <span>Net pay</span>
+                <small>{{ slip.monthLabel }} · {{ slip.paymentStatus === 'PAID' ? 'Payment completed' : 'Awaiting payment' }}</small>
+              </div>
+              <strong>{{ slip.netSalary | money }}</strong>
+            </div>
+
+            <div class="sheet-footer">
+              <p>This is a system-generated payslip and does not require a signature.</p>
+              <span>Generated by PayrollPro</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

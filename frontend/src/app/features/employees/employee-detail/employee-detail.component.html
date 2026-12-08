@@ -1,0 +1,265 @@
+@if (loading()) {
+  <div class="detail-loading">
+    <span class="skeleton skeleton-hero"></span>
+    <div class="row g-3">
+      <div class="col-lg-8"><span class="skeleton skeleton-block"></span></div>
+      <div class="col-lg-4"><span class="skeleton skeleton-block"></span></div>
+    </div>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <a class="btn btn-sm btn-ghost" routerLink="/employees">Back to employees</a>
+  </div>
+} @else if (employee(); as emp) {
+  <div class="page-header detail-header">
+    <div class="detail-back">
+      <a routerLink="/employees" class="back-link"><i class="bi bi-arrow-left"></i> All employees</a>
+      <span class="page-eyebrow"><i class="bi bi-person-vcard"></i> Employee profile</span>
+      <h2 class="page-title">{{ emp.fullName }}</h2>
+      <p class="page-subtitle">{{ emp.designation }} · {{ emp.departmentName }}</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" routerLink="/payroll" [queryParams]="{ employeeId: emp.id }">
+        <i class="bi bi-cash-stack me-1"></i> Payroll history
+      </a>
+      <a class="btn btn-brand" routerLink="/payslips" [queryParams]="{ employeeId: emp.id }">
+        <i class="bi bi-receipt me-1"></i> View payslips
+      </a>
+    </div>
+  </div>
+
+  <div class="profile-hero panel">
+    <div class="hero-main">
+      <div class="avatar avatar-xl" [style.background]="emp.fullName | avatarBg" [style.color]="emp.fullName | avatarFg">
+        {{ emp.fullName | initials }}
+      </div>
+      <div class="hero-info">
+        <div class="hero-name-row">
+          <h3>{{ emp.fullName }}</h3>
+          <span class="badge-soft" [class]="'badge-' + emp.employmentStatus.toLowerCase()">
+            {{ statusLabel(emp.employmentStatus) }}
+          </span>
+        </div>
+        <p class="hero-role">{{ emp.designation }} · {{ emp.departmentName }}</p>
+        <div class="hero-chips">
+          <span class="chip"><i class="bi bi-hash"></i> {{ emp.employeeCode }}</span>
+          <span class="chip"><i class="bi bi-envelope"></i> {{ emp.email }}</span>
+          @if (emp.phone) {
+            <span class="chip"><i class="bi bi-telephone"></i> {{ emp.phone }}</span>
+          }
+          @if (emp.address) {
+            <span class="chip"><i class="bi bi-geo-alt"></i> {{ emp.address }}</span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span>Monthly CTC</span>
+        <strong>{{ monthlyCtc() | money }}</strong>
+      </div>
+      <div class="hero-stat">
+        <span>Tenure</span>
+        <strong>{{ tenure() }}</strong>
+      </div>
+      <div class="hero-stat">
+        <span>Joined</span>
+        <strong>{{ emp.joiningDate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="salary-summary">
+    <div class="sum-card earnings">
+      <div class="sum-head">
+        <span class="sum-icon"><i class="bi bi-arrow-down-left-circle"></i></span>
+        <span>Total earnings</span>
+      </div>
+      <strong>{{ grossSalary() | money }}</strong>
+      <small>Basic + allowances + bonuses</small>
+    </div>
+    <div class="sum-card deductions">
+      <div class="sum-head">
+        <span class="sum-icon"><i class="bi bi-arrow-up-right-circle"></i></span>
+        <span>Total deductions</span>
+      </div>
+      <strong>{{ emp.totalDeductions | money }}</strong>
+      <small>PF, tax and other deductions</small>
+    </div>
+    <div class="sum-card net">
+      <div class="sum-head">
+        <span class="sum-icon"><i class="bi bi-wallet2"></i></span>
+        <span>Estimated net pay</span>
+      </div>
+      <strong>{{ emp.basicSalary + emp.totalAllowances + emp.totalBonuses - emp.totalDeductions | money }}</strong>
+      <small>Before monthly tax withholding</small>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-0">
+    <div class="col-lg-7">
+      <section class="panel h-100">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Salary structure</h3>
+            <p class="panel-subtitle">Components used when generating payroll</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="component-head">
+            <span class="component-title"><i class="bi bi-plus-circle"></i> Allowances & bonuses</span>
+            <button type="button" class="btn btn-soft btn-sm" (click)="openAddAllowance()">
+              <i class="bi bi-plus-lg"></i> Add
+            </button>
+          </div>
+          <div class="base-row">
+            <span>Basic salary</span>
+            <strong>{{ emp.basicSalary | money }}</strong>
+          </div>
+          @if (!emp.allowances.length) {
+            <p class="text-muted-sm mb-0">No allowances added yet.</p>
+          } @else {
+            <ul class="component-list">
+              @for (allowance of emp.allowances; track allowance.id) {
+                <li>
+                  <span class="component-name">
+                    {{ allowance.name }}
+                    @if (allowance.type === 'BONUS') {
+                      <span class="badge-soft badge-bonus">Bonus</span>
+                    }
+                  </span>
+                  <span class="component-amount">{{ allowance.amount | money }}</span>
+                  <span class="component-actions">
+                    <button type="button" class="btn-icon" title="Edit" (click)="openEditAllowance(allowance)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="btn-icon danger" title="Remove" (click)="removeAllowance(allowance)">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+
+          <div class="component-head mt-4">
+            <span class="component-title"><i class="bi bi-dash-circle"></i> Deductions</span>
+            <button type="button" class="btn btn-soft btn-sm" (click)="openAddDeduction()">
+              <i class="bi bi-plus-lg"></i> Add
+            </button>
+          </div>
+          @if (!emp.deductions.length) {
+            <p class="text-muted-sm mb-0">No deductions added yet.</p>
+          } @else {
+            <ul class="component-list">
+              @for (deduction of emp.deductions; track deduction.id) {
+                <li>
+                  <span class="component-name">{{ deduction.name }}</span>
+                  <span class="component-amount deduction">{{ deduction.amount | money }}</span>
+                  <span class="component-actions">
+                    <button type="button" class="btn-icon" title="Edit" (click)="openEditDeduction(deduction)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="btn-icon danger" title="Remove" (click)="removeDeduction(deduction)">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="panel h-100">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Payroll history</h3>
+            <p class="panel-subtitle">{{ emp.payrollCount }} payslips generated</p>
+          </div>
+        </div>
+        <div class="panel-body p-0">
+          @if (!payrolls().length) {
+            <app-empty-state icon="bi-receipt" title="No payroll yet" message="Generate payroll for this employee to see history." />
+          } @else {
+            <ul class="history-list">
+              @for (payroll of payrolls(); track payroll.id) {
+                <li>
+                  <div class="history-left">
+                    <span class="history-month">{{ payroll.monthLabel }}</span>
+                    <span class="badge-soft" [class]="'badge-' + payroll.paymentStatus.toLowerCase()">
+                      {{ paymentLabel(payroll.paymentStatus) }}
+                    </span>
+                  </div>
+                  <div class="history-right">
+                    <strong>{{ payroll.netSalary | money }}</strong>
+                    <a routerLink="/payslips" [queryParams]="{ payrollId: payroll.id }" class="history-link">
+                      Payslip <i class="bi bi-arrow-right"></i>
+                    </a>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+}
+
+@if (showComponentModal()) {
+  <div class="modal-layer" (click)="closeComponentModal()">
+    <div class="app-modal" style="max-width:480px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header-custom">
+        <div>
+          <h3>{{ editingComponentId() ? 'Edit' : 'Add' }} {{ editingKind() }}</h3>
+          <p>This component is included every time payroll is generated.</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeComponentModal()" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <form [formGroup]="componentForm" (ngSubmit)="submitComponent()">
+        <div class="modal-body-custom">
+          <div class="mb-3">
+            <label class="form-label">Name <span class="req">*</span></label>
+            <input class="form-control" formControlName="name"
+                   [placeholder]="editingKind() === 'allowance' ? 'House Rent Allowance' : 'Provident Fund'"
+                   [class.is-invalid]="componentForm.controls.name.touched && componentForm.controls.name.invalid">
+            @if (componentForm.controls.name.touched && componentForm.controls.name.invalid) {
+              <div class="invalid-feedback">A name is required.</div>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Amount (monthly) <span class="req">*</span></label>
+            <input class="form-control" type="number" min="1" step="100" formControlName="amount"
+                   [class.is-invalid]="componentForm.controls.amount.touched && componentForm.controls.amount.invalid">
+            @if (componentForm.controls.amount.touched && componentForm.controls.amount.invalid) {
+              <div class="invalid-feedback">Enter an amount greater than zero.</div>
+            }
+          </div>
+          @if (editingKind() === 'allowance') {
+            <div>
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="type">
+                <option value="ALLOWANCE">Allowance</option>
+                <option value="BONUS">Bonus</option>
+              </select>
+            </div>
+          }
+        </div>
+        <div class="modal-footer-custom">
+          <button type="button" class="btn btn-ghost" (click)="closeComponentModal()">Cancel</button>
+          <button type="submit" class="btn btn-brand" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
