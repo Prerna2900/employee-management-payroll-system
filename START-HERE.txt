@@ -1,0 +1,61 @@
+PAYROLLPRO - QUICK START (Windows)
+==================================
+
+What you need:
+  - Java 21
+  - Node.js 20+ with npm
+  - MySQL 8+ running on localhost:3306
+
+STEP 1 - Create the database (one time)
+---------------------------------------
+Open MySQL (Workbench / command line) as an admin user and run:
+
+  CREATE DATABASE IF NOT EXISTS employee_payroll
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+  CREATE USER IF NOT EXISTS 'payroll_user'@'localhost'
+    IDENTIFIED BY 'Payroll@12345';
+
+  GRANT ALL PRIVILEGES ON employee_payroll.* TO 'payroll_user'@'localhost';
+  FLUSH PRIVILEGES;
+
+If you use different credentials, edit:
+  src\main\resources\application.properties
+
+STEP 2 - Start the backend  (Terminal 1)
+----------------------------------------
+From the folder that contains pom.xml:
+
+  .\mvnw.cmd spring-boot:run
+
+Wait for: "Started EmployeeManagmentApplication" / port 8080.
+Tables and demo data are created automatically on first run.
+
+STEP 3 - Start the frontend (Terminal 2)
+----------------------------------------
+  cd frontend
+  npm install
+  npm start
+
+Wait for the dev server, then open:
+  http://localhost:4200
+
+STEP 4 - Open the Reports page
+------------------------------
+  Sidebar -> Reports
+  or go directly to: http://localhost:4200/reports
+
+  - Choose a year (top right)
+  - View Monthly revenue, Salary structure, Pending payments
+  - Click Export / CSV to download a report
+
+KEEP BOTH TERMINALS RUNNING.
+Backend = http://localhost:8080 , Frontend = http://localhost:4200
+
+Notes:
+  - No login is required; the app opens on the Dashboard.
+  - The tax rate is a configurable demo value, not legal/tax advice.
+  - If port 8080 is busy, change server.port in application.properties
+    and update frontend\proxy.conf.json to match.
+
+Full documentation: see README.md

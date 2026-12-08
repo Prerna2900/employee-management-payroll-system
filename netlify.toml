@@ -1,0 +1,25 @@
+# Netlify configuration for the Angular frontend.
+# Deploy this repository on Netlify; Netlify reads this file automatically.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+[build.environment]
+  # Angular 21 requires a recent Node version.
+  NODE_VERSION = "24"
+
+# 1) Proxy API calls to the deployed Spring Boot backend.
+#    Replace the URL with your own backend URL (Railway / Render / etc.).
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND.up.railway.app/api/:splat"
+  status = 200
+  force = true
+
+# 2) Angular SPA fallback so /reports, /employees/1 etc. work on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,10 @@
+frontend
+target
+.git
+.gitignore
+.gitattributes
+*.log
+README.md
+DEPLOY.md
+START-HERE.txt
+employee-payroll-complete.zip
