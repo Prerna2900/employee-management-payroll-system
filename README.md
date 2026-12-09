@@ -8,8 +8,20 @@ through a modern HR-style dashboard.
 
 ---
 
+## 🚀 Live Demo
+
+| Service | URL |
+|---|---|
+| **Frontend (app)** | https://illustrious-palmier-f9765b.netlify.app |
+| **Backend API** | https://employee-management-payroll-system-production-abe4773b.up.railway.app |
+
+> Deployed with the frontend on **Netlify** and the backend + MySQL on **Railway**. See [DEPLOY.md](DEPLOY.md) for the deployment steps.
+
+---
+
 ## Table of contents
 
+- [Live Demo](#-live-demo)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
