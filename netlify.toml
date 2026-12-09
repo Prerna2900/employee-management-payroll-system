@@ -14,7 +14,7 @@
 #    Replace the URL with your own backend URL (Railway / Render / etc.).
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR-BACKEND.up.railway.app/api/:splat"
+  to = "https://employee-management-payroll-system-production-abe4773b.up.railway.app/api/:splat"
   status = 200
   force = true
 
