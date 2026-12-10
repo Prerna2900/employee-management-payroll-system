@@ -29,11 +29,10 @@
       <input class="form-control" type="search" placeholder="Search by name, code, email or designation"
              [value]="searchTerm()" (input)="onSearch($any($event.target).value)">
     </div>
-    <select class="form-select" style="max-width:180px" (change)="onDepartmentChange($any($event.target).value)"
-            [value]="departmentFilter() ?? ''">
-      <option value="">All departments</option>
+    <select class="form-select" style="max-width:180px" (change)="onDepartmentChange($any($event.target).value)">
+      <option value="" [selected]="departmentFilter() === null">All departments</option>
       @for (dept of departments(); track dept.id) {
-        <option [value]="dept.id">{{ dept.name }}</option>
+        <option [value]="dept.id" [selected]="dept.id === departmentFilter()">{{ dept.name }}</option>
       }
     </select>
     <select class="form-select" style="max-width:160px" (change)="onStatusChange($any($event.target).value)"
