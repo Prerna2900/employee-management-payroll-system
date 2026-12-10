@@ -27,9 +27,7 @@ export class TopbarComponent implements OnInit, OnDestroy {
     this.subscription?.unsubscribe();
   }
 
-  search(event: Event): void {
-    event.preventDefault();
-    const form = event.target as HTMLFormElement;
+  search(form: HTMLFormElement): void {
     const input = form.querySelector('input') as HTMLInputElement | null;
     const value = input?.value.trim() ?? '';
     this.router.navigate(['/employees'], { queryParams: value ? { q: value } : {} });

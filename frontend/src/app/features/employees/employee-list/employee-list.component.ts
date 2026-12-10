@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Department, Employee, EmploymentStatus, Page } from '../../../core/models/payroll.models';
@@ -33,6 +34,7 @@ export class EmployeeListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly employees = signal<Page<Employee> | null>(null);
   readonly departments = signal<Department[]>([]);
@@ -88,19 +90,19 @@ export class EmployeeListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const query = this.route.snapshot.queryParamMap.get('q');
-    if (query) {
-      this.searchTerm.set(query);
-    }
-    const departmentParam = this.route.snapshot.queryParamMap.get('departmentId');
-    if (departmentParam) {
-      const departmentId = Number(departmentParam);
-      if (Number.isFinite(departmentId) && departmentId > 0) {
-        this.departmentFilter.set(departmentId);
-      }
-    }
+    // React to query-param changes (not just the first load) so the topbar
+    // search and department "View" links keep working while already on this page.
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        this.searchTerm.set(params.get('q') ?? '');
+        const departmentParam = params.get('departmentId');
+        const departmentId = departmentParam ? Number(departmentParam) : NaN;
+        this.departmentFilter.set(Number.isFinite(departmentId) && departmentId > 0 ? departmentId : null);
+        this.page.set(0);
+        this.load();
+      });
     this.loadDepartments();
-    this.load();
   }
 
   loadDepartments(): void {

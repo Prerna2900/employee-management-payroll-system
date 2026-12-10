@@ -13,8 +13,8 @@
     </div>
   </div>
 
-  <form class="topbar-search" (submit)="search($event)">
-    <i class="bi bi-search"></i>
+  <form class="topbar-search" #searchForm (submit)="search(searchForm); $event.preventDefault()">
+    <i class="bi bi-search" role="button" title="Search" (click)="search(searchForm)"></i>
     <input type="search" placeholder="Search employees by name, ID or email..." aria-label="Search employees">
     <span class="search-key">Enter</span>
   </form>
