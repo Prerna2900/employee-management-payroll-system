@@ -92,6 +92,13 @@ export class EmployeeListComponent implements OnInit {
     if (query) {
       this.searchTerm.set(query);
     }
+    const departmentParam = this.route.snapshot.queryParamMap.get('departmentId');
+    if (departmentParam) {
+      const departmentId = Number(departmentParam);
+      if (Number.isFinite(departmentId) && departmentId > 0) {
+        this.departmentFilter.set(departmentId);
+      }
+    }
     this.loadDepartments();
     this.load();
   }
@@ -140,6 +147,14 @@ export class EmployeeListComponent implements OnInit {
 
   onStatusChange(value: string): void {
     this.statusFilter.set(value);
+    this.page.set(0);
+    this.load();
+  }
+
+  resetFilters(): void {
+    this.searchTerm.set('');
+    this.departmentFilter.set(null);
+    this.statusFilter.set('');
     this.page.set(0);
     this.load();
   }

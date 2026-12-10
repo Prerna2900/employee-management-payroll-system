@@ -28,10 +28,14 @@ export class TopbarComponent implements OnInit, OnDestroy {
   }
 
   search(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const value = input.value.trim();
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const input = form.querySelector('input') as HTMLInputElement | null;
+    const value = input?.value.trim() ?? '';
     this.router.navigate(['/employees'], { queryParams: value ? { q: value } : {} });
-    input.value = '';
+    if (input) {
+      input.value = '';
+    }
   }
 
   private updateTitle(): void {

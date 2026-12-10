@@ -43,7 +43,7 @@
         <option [value]="status">{{ statusLabel(status) }}</option>
       }
     </select>
-    <button type="button" class="btn btn-ghost btn-sm" (click)="onSearch(''); onDepartmentChange(''); onStatusChange('')">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="resetFilters()">
       <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
     </button>
     <span class="ms-auto text-muted-sm">{{ rangeLabel() }}</span>
@@ -92,7 +92,7 @@
                     {{ employee.fullName | initials }}
                   </span>
                   <div class="person-meta">
-                    <strong>{{ employee.fullName }}</strong>
+                    <strong><a class="person-link" [routerLink]="['/employees', employee.id]" title="View profile">{{ employee.fullName }}</a></strong>
                     <span>{{ employee.employeeCode }} · {{ employee.email }}</span>
                   </div>
                 </div>
